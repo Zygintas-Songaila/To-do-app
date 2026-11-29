@@ -7,24 +7,25 @@
   - Plain HTML, CSS, JavaScript — no framework, no build step
    - Data stored in `localStorage`
     - Open `index.html` in Chrome to run the app
-- **How to run:** Nothing to run yet
-- file structure:
+- **How to run:** Open `index.html` in Chrome
+- **File structure (always use this unless there's a clear reason not to; say why when deviating):**
     - `index.html` — markup only
     - `style.css` — all styles
     - `app.js` — all logic
-    
-   ## Conventions
+    - Exception: a tiny inline script in `<head>` applies the saved theme before the page draws, so there's no flash of the wrong colors
+
+## Conventions
 - Add a comment above each function explaining what it does
 - Always confirm with me before adding a new feature or page that wasn't in the original request
 
 ## Do not
 - Add npm packages or a `node_modules` folder
-- Inline styles in HTML — all styles go in `style.css
+- Inline styles in HTML — all styles go in `style.css`
 
 ## Progress
 
 **Last updated:** 2026-11-29
-**Status:** Habit tracker page exists; dark mode is in review on the `dark-mode` branch
+**Status:** Working habit tracker with dark mode; files are split into index.html, style.css and app.js
 
 ### In progress
 
@@ -37,6 +38,7 @@ _Nothing yet_
 
 ### Done
 
+- [x] Split into index.html, style.css, app.js (2026-11-29)
 - [x] Dark mode toggle, follows system theme by default (2026-11-29)
 - [x] Set up git version control (2026-11-29)
 
@@ -49,12 +51,13 @@ _Nothing yet_
 | Date | Decision | Why |
 | ---- | -------- | --- |
 | 2026-11-29 | Use git for version control (branch `main`) | Track changes and allow rollback |
+| 2026-11-29 | Always keep markup, styles and logic in index.html, style.css and app.js | User's standing preference; only the theme snippet in `<head>` stays inline, so the page never flashes the wrong theme |
 
 ## Session log
 
 Newest first, one or two lines per session.
 
-- **2026-11-29:** Initialized git, first commit on `main`, private GitHub repo. Added dark mode toggle on `dark-mode` branch, tested in Chrome, opened a PR.
+- **2026-11-29:** Initialized git, first commit on `main`, private GitHub repo. Added dark mode toggle on `dark-mode` branch, tested in Chrome, merged PR #1. Split the page into index.html, style.css and app.js on `split-files`.
 - **2026-11-25:** Created this file. The project folder was empty.
 
 ## Instructions for Claude

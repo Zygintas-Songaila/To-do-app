@@ -17,6 +17,7 @@
 
 ## Conventions
 - Add a comment above each function explaining what it does
+- When `style.css` or `app.js` changes, bump the `?v=` number on both links in `index.html`, so browsers on the live site load the new files instead of stale cached ones
 - Always confirm with me before adding a new feature or page that wasn't in the original request
 
 ## Do not
@@ -61,7 +62,7 @@ _None_
 
 Newest first, one or two lines per session.
 
-- **2026-11-29:** Initialized git, first commit on `main`, private GitHub repo. Added dark mode toggle on `dark-mode` branch, tested in Chrome, merged PR #1. Split the page into index.html, style.css and app.js on `split-files`. Moved commits to the private GitHub email and recreated the repo; site is public on GitHub Pages. Built and merged the daily learning card with streaks.
+- **2026-11-29:** Initialized git, first commit on `main`, private GitHub repo. Added dark mode toggle on `dark-mode` branch, tested in Chrome, merged PR #1. Split the page into index.html, style.css and app.js on `split-files`. Moved commits to the private GitHub email and recreated the repo; site is public on GitHub Pages. Built and merged the daily learning card with streaks. Fixed live visitors getting stale cached CSS/JS by adding `?v=` version numbers.
 - **2026-11-25:** Created this file. The project folder was empty.
 
 ## Instructions for Claude

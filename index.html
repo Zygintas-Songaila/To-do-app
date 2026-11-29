@@ -4,20 +4,92 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Habit Tracker</title>
+<script>
+  // Applies a saved theme choice before the page draws, so it doesn't flash.
+  try {
+    const theme = localStorage.getItem("theme");
+    if (theme === "dark" || theme === "light") document.documentElement.dataset.theme = theme;
+  } catch (e) {}
+</script>
 <style>
+  :root {
+    color-scheme: light;
+    --bg: #f4f5f2;
+    --text: #20261f;
+    --surface: #fff;
+    --input-border: #a9b0a5;
+    --border: #dde0d9;
+    --accent: #2f6b46;
+    --accent-hover: #255639;
+    --focus: #2f6b46;
+    --muted: #747b71;
+    --danger: #a1352b;
+  }
+
+  /* Dark colors: used when the system is dark and the user hasn't picked light,
+     or when the user has picked dark. */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #151915;
+      --text: #e3e8e0;
+      --surface: #1f251f;
+      --input-border: #5b6558;
+      --border: #333b32;
+      --accent: #2f7a4e;
+      --accent-hover: #38905d;
+      --focus: #7cc89a;
+      --muted: #8f998c;
+      --danger: #f0897d;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #151915;
+    --text: #e3e8e0;
+    --surface: #1f251f;
+    --input-border: #5b6558;
+    --border: #333b32;
+    --accent: #2f7a4e;
+    --accent-hover: #38905d;
+    --focus: #7cc89a;
+    --muted: #8f998c;
+    --danger: #f0897d;
+  }
+
   * { box-sizing: border-box; }
 
   body {
     margin: 0;
     padding: 48px 16px;
-    background: #f4f5f2;
-    color: #20261f;
+    background: var(--bg);
+    color: var(--text);
     font: 16px/1.5 system-ui, "Segoe UI", sans-serif;
   }
 
   main { max-width: 520px; margin: 0 auto; }
 
-  h1 { margin: 0 0 20px; font-size: 28px; line-height: 1.2; }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  h1 { margin: 0; font-size: 28px; line-height: 1.2; }
+
+  .theme-toggle {
+    flex: none;
+    padding: 6px 12px;
+    border-color: var(--border);
+    background: var(--surface);
+    color: inherit;
+    font-size: 14px;
+  }
+  .theme-toggle:hover { border-color: var(--input-border); }
+  .theme-toggle[aria-pressed="true"] { border-color: var(--focus); }
 
   form { display: flex; gap: 8px; margin-bottom: 20px; }
 
@@ -25,9 +97,9 @@
     flex: 1;
     min-width: 0;
     padding: 10px 12px;
-    border: 1px solid #a9b0a5;
+    border: 1px solid var(--input-border);
     border-radius: 8px;
-    background: #fff;
+    background: var(--surface);
     color: inherit;
     font: inherit;
   }
@@ -40,8 +112,8 @@
     cursor: pointer;
   }
 
-  .add { background: #2f6b46; color: #fff; font-weight: 600; }
-  .add:hover { background: #255639; }
+  .add { background: var(--accent); color: #fff; font-weight: 600; }
+  .add:hover { background: var(--accent-hover); }
 
   ul { margin: 0; padding: 0; list-style: none; }
 
@@ -51,9 +123,9 @@
     gap: 8px;
     margin-bottom: 8px;
     padding-right: 8px;
-    border: 1px solid #dde0d9;
+    border: 1px solid var(--border);
     border-radius: 8px;
-    background: #fff;
+    background: var(--surface);
   }
 
   label {
@@ -71,24 +143,27 @@
     width: 20px;
     height: 20px;
     margin: 0;
-    accent-color: #2f6b46;
+    accent-color: var(--accent);
     cursor: pointer;
   }
 
   .name { min-width: 0; overflow-wrap: anywhere; }
-  .done .name { color: #747b71; text-decoration: line-through; }
+  .done .name { color: var(--muted); text-decoration: line-through; }
 
-  .remove { padding: 6px 10px; background: none; color: #a1352b; font-size: 14px; }
-  .remove:hover { border-color: #a1352b; }
+  .remove { padding: 6px 10px; background: none; color: var(--danger); font-size: 14px; }
+  .remove:hover { border-color: var(--danger); }
 
-  :focus-visible { outline: 2px solid #2f6b46; outline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
-  #error { margin: 0 0 16px; color: #a1352b; }
+  #error { margin: 0 0 16px; color: var(--danger); }
 </style>
 </head>
 <body>
 <main>
-  <h1>Habit Tracker</h1>
+  <header>
+    <h1>Habit Tracker</h1>
+    <button type="button" id="theme-toggle" class="theme-toggle" aria-pressed="false">Dark mode</button>
+  </header>
 
   <form id="form">
     <input type="text" id="name" placeholder="New habit" aria-label="New habit" autocomplete="off">
@@ -202,6 +277,49 @@
   });
 
   render();
+
+  const THEME_KEY = "theme";
+  const themeToggle = document.getElementById("theme-toggle");
+  const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+  // Returns true when the page is showing dark colors: the user's saved
+  // choice if there is one, otherwise the system setting.
+  function isDark() {
+    const theme = document.documentElement.dataset.theme;
+    return theme ? theme === "dark" : systemDark.matches;
+  }
+
+  // Marks the toggle button as pressed when dark mode is on.
+  function renderThemeToggle() {
+    themeToggle.setAttribute("aria-pressed", String(isDark()));
+  }
+
+  // Switches to the other theme and remembers the choice in this browser.
+  function toggleTheme() {
+    const theme = isDark() ? "light" : "dark";
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch (e) {
+      // Not saved, but the switch still applies until the page is closed.
+    }
+    renderThemeToggle();
+  }
+
+  themeToggle.addEventListener("click", toggleTheme);
+  systemDark.addEventListener("change", renderThemeToggle);
+  // Follow a theme change made in another open tab.
+  window.addEventListener("storage", (event) => {
+    if (event.key !== THEME_KEY) return;
+    if (event.newValue === "dark" || event.newValue === "light") {
+      document.documentElement.dataset.theme = event.newValue;
+    } else {
+      delete document.documentElement.dataset.theme;
+    }
+    renderThemeToggle();
+  });
+
+  renderThemeToggle();
 </script>
 </body>
 </html>

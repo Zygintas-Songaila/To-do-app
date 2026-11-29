@@ -24,7 +24,7 @@
 ## Progress
 
 **Last updated:** 2026-11-29
-**Status:** Not started (no code yet)
+**Status:** Habit tracker page exists; dark mode is in review on the `dark-mode` branch
 
 ### In progress
 
@@ -37,6 +37,7 @@ _Nothing yet_
 
 ### Done
 
+- [x] Dark mode toggle, follows system theme by default (2026-11-29)
 - [x] Set up git version control (2026-11-29)
 
 ### Blocked / open questions
@@ -53,7 +54,7 @@ _Nothing yet_
 
 Newest first, one or two lines per session.
 
-- **2026-11-29:** Initialized git repo (`main` branch) and added `.gitignore`. No commits yet.
+- **2026-11-29:** Initialized git, first commit on `main`, private GitHub repo. Added dark mode toggle on `dark-mode` branch, tested in Chrome, opened a PR.
 - **2026-11-25:** Created this file. The project folder was empty.
 
 ## Instructions for Claude

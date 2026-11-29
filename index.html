@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Habit Tracker</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 48px 16px;
+    background: #f4f5f2;
+    color: #20261f;
+    font: 16px/1.5 system-ui, "Segoe UI", sans-serif;
+  }
+
+  main { max-width: 520px; margin: 0 auto; }
+
+  h1 { margin: 0 0 20px; font-size: 28px; line-height: 1.2; }
+
+  form { display: flex; gap: 8px; margin-bottom: 20px; }
+
+  input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid #a9b0a5;
+    border-radius: 8px;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+  }
+
+  button {
+    padding: 10px 16px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .add { background: #2f6b46; color: #fff; font-weight: 600; }
+  .add:hover { background: #255639; }
+
+  ul { margin: 0; padding: 0; list-style: none; }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding-right: 8px;
+    border: 1px solid #dde0d9;
+    border-radius: 8px;
+    background: #fff;
+  }
+
+  label {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 12px;
+    cursor: pointer;
+  }
+
+  input[type="checkbox"] {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #2f6b46;
+    cursor: pointer;
+  }
+
+  .name { min-width: 0; overflow-wrap: anywhere; }
+  .done .name { color: #747b71; text-decoration: line-through; }
+
+  .remove { padding: 6px 10px; background: none; color: #a1352b; font-size: 14px; }
+  .remove:hover { border-color: #a1352b; }
+
+  :focus-visible { outline: 2px solid #2f6b46; outline-offset: 2px; }
+
+  #error { margin: 0 0 16px; color: #a1352b; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Habit Tracker</h1>
+
+  <form id="form">
+    <input type="text" id="name" placeholder="New habit" aria-label="New habit" autocomplete="off">
+    <button class="add">Add</button>
+  </form>
+
+  <p id="error" role="alert" hidden></p>
+  <ul id="list"></ul>
+</main>
+
+<script>
+  const STORAGE_KEY = "habits";
+  const form = document.getElementById("form");
+  const nameInput = document.getElementById("name");
+  const list = document.getElementById("list");
+  const error = document.getElementById("error");
+
+  // Each habit is { id, name, doneOn }, where doneOn is the local date it was
+  // last ticked ("YYYY-MM-DD") or null. It counts as done only if that is today.
+  function today() {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
+  function load() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  }
+
+  // Re-reads storage before every change so a second open tab can't overwrite
+  // habits added in this one. Returns whether the change was saved.
+  function change(update) {
+    let saved = true;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(update(load())));
+      error.hidden = true;
+    } catch (e) {
+      saved = false;
+      error.textContent = "That change could not be saved in this browser.";
+      error.hidden = false;
+    }
+    render();
+    return saved;
+  }
+
+  function render() {
+    let habits;
+    try {
+      habits = load();
+    } catch (e) {
+      error.textContent = "Your saved habits could not be read from this browser.";
+      error.hidden = false;
+      return;
+    }
+    list.replaceChildren(...habits.map(createRow));
+  }
+
+  function createRow(habit) {
+    const done = habit.doneOn === today();
+
+    const row = document.createElement("li");
+    row.classList.toggle("done", done);
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.id = `habit-${habit.id}`;
+    checkbox.checked = done;
+    checkbox.addEventListener("change", () => {
+      const doneOn = checkbox.checked ? today() : null;
+      change((habits) => habits.map((h) => (h.id === habit.id ? { ...h, doneOn } : h)));
+      // The row was redrawn, so return keyboard focus to its checkbox.
+      document.getElementById(checkbox.id)?.focus();
+    });
+
+    const name = document.createElement("span");
+    name.className = "name";
+    name.textContent = habit.name;
+
+    const label = document.createElement("label");
+    label.append(checkbox, name);
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove";
+    remove.textContent = "Remove";
+    remove.setAttribute("aria-label", `Remove ${habit.name}`);
+    remove.addEventListener("click", () => {
+      change((habits) => habits.filter((h) => h.id !== habit.id));
+    });
+
+    row.append(label, remove);
+    return row;
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const name = nameInput.value.trim();
+    if (name) {
+      const id = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      const saved = change((habits) => [...habits, { id, name, doneOn: null }]);
+      if (saved) nameInput.value = "";
+    }
+    nameInput.focus();
+  });
+
+  // Keep the list current when another tab changes it, or when the page is
+  // returned to on a new day.
+  window.addEventListener("storage", render);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) render();
+  });
+
+  render();
+</script>
+</body>
+</html>

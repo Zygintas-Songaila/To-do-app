@@ -8,6 +8,7 @@
    - Data stored in `localStorage`
     - Open `index.html` in Chrome to run the app
 - **How to run:** Open `index.html` in Chrome
+- **Live site:** https://zygintas-songaila.github.io/To-do-app/ (GitHub Pages, published from `main`; anything merged goes live)
 - **File structure (always use this unless there's a clear reason not to; say why when deviating):**
     - `index.html` — markup only
     - `style.css` — all styles
@@ -25,7 +26,7 @@
 ## Progress
 
 **Last updated:** 2026-11-29
-**Status:** Working habit tracker with dark mode; files are split into index.html, style.css and app.js
+**Status:** Live habit tracker with dark mode and a daily learning card with streaks
 
 ### In progress
 
@@ -34,17 +35,18 @@ _Nothing yet_
 ### Next
 
 - [ ] Decide what the app must do in its first version
-- [ ] Choose the platform and tech stack
 
 ### Done
 
+- [x] Daily learning card: random topic each day, 30-minute timer, streak (2026-11-29)
 - [x] Split into index.html, style.css, app.js (2026-11-29)
+- [x] Choose platform: plain HTML/CSS/JS web app on GitHub Pages (2026-11-29)
 - [x] Dark mode toggle, follows system theme by default (2026-11-29)
 - [x] Set up git version control (2026-11-29)
 
 ### Blocked / open questions
 
-- Where should it run: web, desktop, or mobile?
+_None_
 
 ## Decisions
 
@@ -52,12 +54,14 @@ _Nothing yet_
 | ---- | -------- | --- |
 | 2026-11-29 | Use git for version control (branch `main`) | Track changes and allow rollback |
 | 2026-11-29 | Always keep markup, styles and logic in index.html, style.css and app.js | User's standing preference; only the theme snippet in `<head>` stays inline, so the page never flashes the wrong theme |
+| 2026-11-29 | Host on GitHub Pages from a public repo, published from `main` | Free hosting; commits use the private noreply email so no personal email is public |
+| 2026-11-29 | Learning feature stores its data under its own `learning` localStorage key | Leaves existing `habits` data untouched for people already using the live site |
 
 ## Session log
 
 Newest first, one or two lines per session.
 
-- **2026-11-29:** Initialized git, first commit on `main`, private GitHub repo. Added dark mode toggle on `dark-mode` branch, tested in Chrome, merged PR #1. Split the page into index.html, style.css and app.js on `split-files`.
+- **2026-11-29:** Initialized git, first commit on `main`, private GitHub repo. Added dark mode toggle on `dark-mode` branch, tested in Chrome, merged PR #1. Split the page into index.html, style.css and app.js on `split-files`. Moved commits to the private GitHub email and recreated the repo; site is public on GitHub Pages. Built and merged the daily learning card with streaks.
 - **2026-11-25:** Created this file. The project folder was empty.
 
 ## Instructions for Claude

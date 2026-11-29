@@ -142,3 +142,53 @@ input[type="checkbox"] {
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 #error { margin: 0 0 16px; color: var(--danger); }
+
+h2 { margin: 0; font-size: 18px; line-height: 1.3; }
+
+.section-title { margin-bottom: 12px; }
+
+.secondary {
+  border-color: var(--border);
+  background: var(--surface);
+  color: inherit;
+}
+.secondary:hover { border-color: var(--input-border); }
+
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.learning {
+  margin-bottom: 28px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.learning-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.streak { margin: 0; color: var(--muted); font-size: 14px; font-weight: 600; }
+
+.topic {
+  margin: 8px 0 16px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.learning-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.timer {
+  margin-right: auto;
+  font-size: 28px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.learning-note { margin: 12px 0 0; color: var(--muted); font-size: 14px; }

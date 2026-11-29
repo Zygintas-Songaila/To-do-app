@@ -20,6 +20,22 @@
     <button type="button" id="theme-toggle" class="theme-toggle" aria-pressed="false">Dark mode</button>
   </header>
 
+  <section class="learning" aria-labelledby="learning-title">
+    <div class="learning-head">
+      <h2 id="learning-title">Today's learning</h2>
+      <p class="streak" id="learning-streak"></p>
+    </div>
+    <p class="topic" id="learning-topic"></p>
+    <div class="learning-controls">
+      <span class="timer" id="learning-timer" role="timer" aria-label="Time left">30:00</span>
+      <button type="button" id="learning-start" class="secondary">Start</button>
+      <button type="button" id="learning-done" class="add" aria-pressed="false">Mark as learned</button>
+    </div>
+    <p class="learning-note" id="learning-note"></p>
+  </section>
+
+  <h2 class="section-title">Habits</h2>
+
   <form id="form">
     <input type="text" id="name" placeholder="New habit" aria-label="New habit" autocomplete="off">
     <button class="add">Add</button>
